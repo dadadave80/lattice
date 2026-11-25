@@ -6,8 +6,10 @@ import {CoprocessorConfig, FHEVMLib} from "@lattice/privacy/libraries/FHEVMLib.s
 import {Test} from "forge-std/Test.sol";
 
 contract ERC7984SepoliaLatestHostFork is Test {
-    /// @dev A failed host assertion means Zama moved the host: make a reviewed change to the FHEVMLib chain
-    ///      table (ADR 0032). This check must not depend on access to historical blocks.
+    /// @dev A failed assertion means the live Zama host no longer matches what FHEVMLib and these tests pin.
+    ///      Review the change before responding: a moved host needs a reviewed FHEVMLib chain-table change
+    ///      (ADR 0032), while a same-address upgrade or an HCU policy change may need a different response.
+    ///      This check must not depend on access to historical blocks.
     function test_Fork_LatestHostMatchesChainTable() public {
         if (bytes(vm.envOr("SEPOLIA_RPC_URL", string(""))).length == 0) {
             vm.skip(true);
