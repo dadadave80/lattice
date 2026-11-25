@@ -145,9 +145,10 @@ It has two honest limits, both measured and accepted:
 calls as the diamond.
 
 - Its admin holds `DEFAULT_ADMIN_ROLE`. It can grant or revoke `ERC7984_MINTER_ROLE`, including to itself, so it
-  is a supply authority, and it can renounce, which freezes the minter set. It cannot cut, run code as the
-  diamond or change a role's admin (the `AccessControl` facet exports no `setRoleAdmin`). Without the minter
-  role it obtains no ACL grant at all.
+  is a supply authority. Once the last `DEFAULT_ADMIN_ROLE` holder renounces, nobody can use `grantRole` or
+  `revokeRole` on `ERC7984_MINTER_ROLE`; existing minters can still renounce their own role. It cannot cut, run
+  code as the diamond or change a role's admin (the `AccessControl` facet exports no `setRoleAdmin`). Without
+  the minter role it obtains no ACL grant at all.
 - A minter mints any amount to any account except the zero address and the diamond. It obtains ACL grants only
   on handles whose value it chose (its minted handles and, as a contract, the recomputed handles above), and it
   can learn the total supply through the overflow bit. So can the admin after granting itself the minter role.

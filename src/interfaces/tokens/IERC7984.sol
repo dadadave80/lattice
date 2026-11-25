@@ -37,7 +37,7 @@ interface IERC7984 {
     /// @notice `user` may not use the encrypted `amount` handle (receiver callback check).
     error ERC7984UtilsUnauthorizedUseOfEncryptedAmount(euint64 amount, address user);
 
-    /// @notice The diamond already routes `selector` to `facet`, a selector this token would shadow.
+    /// @notice The diamond already routes a forbidden executor or signature-validation `selector` to `facet`.
     error ERC7984DiamondCallerInstalled(bytes4 selector, address facet);
 
     /// @notice The host is an EIP-7702 (code delegation for externally owned accounts) delegated account.

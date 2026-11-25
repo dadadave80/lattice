@@ -31,11 +31,11 @@ forge build && forge test --match-test test_EverySharedSelectorIsClassified -vv
 A selector with mixed relations takes the most restrictive class, and its note names the others. For example,
 `transferFrom` is an ERC-20 override seam and also an ERC-20/ERC-721 standard clash, so it is Incompatible.
 
-Today's 99 shared selectors: 19 Variant, 14 Override, 2 Identical, 36 One per diamond, 28 Incompatible.
+Today's 104 shared selectors: 19 Variant, 14 Override, 3 Identical, 36 One per diamond, 32 Incompatible.
 
 ## Scope and decisions
 
-- **Inventory facets only.** The test covers the 129 facets in `FacetInventory`. Every facet in `src/` that
+- **Inventory facets only.** The test covers the 141 facets in `FacetInventory`. Every facet in `src/` that
   exports its selectors (ERC-8153) is in the inventory
   ([#176](https://github.com/dadadave80/lattice/issues/176)), so the table covers them all.
 - **Strategy adapters are their own diamonds.** AaveV3Adapter, CompoundV3Adapter, CurveStableSwapAdapter,

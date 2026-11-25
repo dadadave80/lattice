@@ -42,9 +42,9 @@ suites() {
                 "CCTPBridgeAdapterFork ChainlinkAdapterFork ChainlinkAutomationAdapterFork ChainlinkCREAdapterFork" \
                 "ChronicleAdapterFork ConstantProductFork DIAAdapterFork EntryPoint7702Fork EntryPointFork" \
                 "GelatoAutomateAdapterFork GelatoVRFAdapterFork LayerZeroGatewayAdapterFork PythAdapterFork" \
-                "RedStoneAdapterFork StarknetGatewayAdapterFork TellorAdapterFork TWAPOracleFork ERC7984MainnetFork"
+                "RedStoneAdapterFork StarknetGatewayAdapterFork TellorAdapterFork TWAPOracleFork ERC7984MainnetFork ERC7984MainnetLatestHostFork"
             ;;
-        sepolia) echo "GovernanceDemoFork GovernedVaultENSFork LatticeFactoryENSFork ERC7984SepoliaFork" ;;
+        sepolia) echo "GovernanceDemoFork GovernedVaultENSFork LatticeFactoryENSFork ERC7984SepoliaFork ERC7984SepoliaLatestHostFork" ;;
         base-sepolia) echo "CCTPHookDemoFork CCTPHookReceiptDemoFork PythEntropyAdapterFork" ;;
         cctp-testnet) echo "CCTPBridgeAdapterTestnetFork CCTPUSDCDemoFork" ;;
         *) echo "unknown lane: $1 (lanes: $LANES)" >&2; return 1 ;;
