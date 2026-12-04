@@ -24,9 +24,9 @@ import {ERC7984_MINTER_ROLE} from "@lattice/tokens/ERC7984/libraries/ERC7984Mint
 /// @author David Dada <daveproxy80@gmail.com> (https://github.com/dadadave80)
 /// @notice Ready-to-deploy recipe for a mintable ERC-7984 (confidential fungible token) diamond: the base
 ///         {DeployERC7984} cuts (`ERC165Facet` + `ERC7984` + `DiamondLoupeFacet`) with `AccessControl` +
-///         `ERC7984Mintable` appended, sealed by a combined {ERC7984MintableInit}. The ONE source of truth for
-///         what a mintable ERC-7984 diamond is, shared by production (`run --broadcast`) and the facet tests
-///         (which build on {buildCuts}).
+///         `ERC7984Mintable` appended, sealed by a combined {ERC7984MintableInit}. Production deployments
+///         (`run --broadcast`) and recipe composition tests use {buildCuts}; unit suites assemble their test
+///         diamonds directly.
 /// @dev Immutable by design: no cut facet is installed and no facet calls as the diamond, so neither the admin
 ///      nor a minter can run code as the diamond. Token operations need the Zama host contracts deployed on
 ///      that chain (1 and 11155111; 31337 is for local tests only).
@@ -134,7 +134,7 @@ contract DeployERC7984Mintable is TokenDeployBase {
         variant.conditions[1] =
             "Immutable by design: no cut facet and no diamond caller, so neither the admin nor a minter can run code as the diamond; a minter, or a self-granted admin, obtains ACL grants only on handles whose value it chose (its minted handles, supply handles its own consecutive mints produce, a never-credited recipient's first balance) and can publish those";
         variant.conditions[2] =
-            "The admin can grant ERC7984_MINTER_ROLE to any account and is therefore a supply authority; each mint reveals whether the total supply exceeds 2^64-1 minus the amount, so minters and a self-granted admin can learn the supply in at most 64 mints; renouncing DEFAULT_ADMIN_ROLE freezes the minter set";
+            "The admin can grant ERC7984_MINTER_ROLE to any account and is therefore a supply authority; each mint reveals whether the total supply exceeds 2^64-1 minus the amount, so minters and a self-granted admin can learn the supply in at most 64 mints; once the last DEFAULT_ADMIN_ROLE holder renounces, nobody can use grantRole or revokeRole on ERC7984_MINTER_ROLE, but existing minters can still renounce their own role";
         result.variants[0] = variant;
         result.deploymentContexts = new RecipeDeploymentContext[](1);
         result.deploymentContexts[0] = RecipeSpecLib.deploymentContext(

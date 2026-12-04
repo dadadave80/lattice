@@ -25,9 +25,9 @@ import {ERC7984Init} from "@lattice/tokens/ERC7984/ERC7984Init.sol";
 
 /// @title DeployERC7984
 /// @author David Dada <daveproxy80@gmail.com> (https://github.com/dadadave80)
-/// @notice Ready-to-deploy recipe for a base ERC-7984 token diamond: `ERC165Facet` + `ERC7984` + {ERC7984Init}. The
-///         ONE source of truth for what a base ERC-7984 diamond is, shared by production (`run --broadcast`) and
-///         the facet tests (which build on {buildCuts}, appending test-only helper facets).
+/// @notice Ready-to-deploy recipe for a base ERC-7984 token diamond: `ERC165Facet` + `ERC7984` +
+///         `DiamondLoupeFacet`, with {ERC7984Init}. Production deployments (`run --broadcast`), composition
+///         tests and fork tests use {buildCuts}; unit suites assemble their test diamonds directly.
 /// @dev Initialization makes no host call and only records the chain's Zama coprocessor addresses; token
 ///      operations need the Zama host contracts deployed on that chain (1 and 11155111; 31337 is for local
 ///      tests only).
