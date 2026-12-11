@@ -209,6 +209,33 @@ jobs:
       - name: Check error, event and assembly coverage
         run: ./script/error-event-catalog.sh
 
+  # Recipe generation compiles deployment scripts. Its cache must stay separate from
+  # the source-only build above, whose catalog requires a single coherent compiler AST.
+  frontend-abi:
+    name: Frontend ABI
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/foundry-setup
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/site/package-lock.json
+      - name: Verify frontend ABI generation against local diamonds
+        env:
+          TSC: ./docs/site/node_modules/.bin/tsc
+        run: |
+          npm ci --prefix docs/site --ignore-scripts --no-audit --no-fund
+          make diamond-abi-check
+
   # IR-pipeline parity is a SEPARATE compiler configuration (via_ir), so it cannot reuse the
   # legacy build cache -- it runs standalone, in parallel, and does not block `test`.
   via-ir:
@@ -431,7 +458,7 @@ jobs:
   ci-ok:
     name: CI OK
     runs-on: ubuntu-latest
-    needs: [changes, manifests, fmt, readme, build, via-ir, storage-layout, storage-action, test-solar, test, slither]
+    needs: [changes, manifests, fmt, readme, build, frontend-abi, via-ir, storage-layout, storage-action, test-solar, test, slither]
     if: always()
     permissions: {}
     steps:

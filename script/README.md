@@ -7,6 +7,7 @@ directly with `forge script` (usage is in its NatSpec header) or it is only impo
 | Folder | Purpose | Entry point | Makefile target |
 | --- | --- | --- | --- |
 | `script/` (root) | CI guard helpers | `check-licenses.sh` and its fixture test `test-check-licenses.sh`; `check-readme-catalog.sh` and its fixture test `test-check-readme-catalog.sh`; `check-release-build.sh` and its mutation fixtures `test-check-release-build.sh`; `closing-issues.sh` and `test-closing-issues.sh`; `test-storage-layout.sh` tests the storage-layout checker on the Action's fixture project; `fork-lanes.sh` assigns each fork suite to a lane of the weekly fork job and runs a lane (with one whole-lane retry on an RPC error), and `test-fork-lanes.sh` tests it; `error-event-catalog.sh` validates native ABI/AST coverage and writes `errors.json`, with `test-error-event-catalog.sh` fixtures; `erc3643-profile.sh` binds the closed ERC-3643 initializer to canonical host/facet code and selectors, with `test-erc3643-profile.sh` mutation fixtures; `slither-db.py` normalizes `slither.db.json`; `test-coverage.sh` checks the shared native/instrumented coverage phases | `license-check`; `readme-check`; `release-build-check`; `scripts-check`; `erc3643-profile-check`; `erc3643-profile-update`; `abi-catalog`; `slither`, `slither-triage` |
+| `abi/` | Generate literal TypeScript ABIs from installed selectors and compiler artifacts, or verify a deployment at a pinned block | `recipe.sh`, `generate.mjs`, `snapshot.mjs` | `diamond-abi`; `diamond-abi-check` |
 | `base/` | Deploy recipes: each `Deploy<Module>.s.sol` builds its cuts (`buildCuts`) and creates and initializes the diamond in one transaction through `LatticeFactory`. Shared by deploys and tests | `BaseDeploy.s.sol` (shared primitive); `<area>/Deploy<Module>.s.sol` | `deploy-local SCRIPT=…`; `check-atomic-deploy` |
 | `base/<area>/` | One subfolder per `src/` area: `access`, `accounts`, `amm`, `crosschain`, `defi`, `ens`, `governance`, `oracles`, `privacy`, `security`, `tokens`, `utils` | `Deploy<Module>.s.sol` | as `base/` |
 | `base/tokens/` (permissioned token) | Closed immutable ERC-3643 suite with initial pause, owner/agent administration, the five standard registry/compliance components, and optional ERC-7674 | `DeployERC3643.s.sol` with `ERC3643Params`; no upgradeable overload | as `base/` |
@@ -49,6 +50,15 @@ For module initialization during a later authorized upgrade, `InitInventory` rel
 [`ReinitMultiInit`](../src/utils/ReinitMultiInit.sol). Use its address as the cut's `_init` with
 `reinitMulti(version, inits, calldatas)`; the [composition guide](../docs/guides/compose-your-own-diamond.md#initialize-modules-during-an-upgrade)
 shows the version read and ordered payload.
+
+## Frontend diamond ABI
+
+`make diamond-abi COMPOSITION=erc20` generates a standalone module at
+`generated/abi/erc20/diamondAbi.ts`. The [integrator guide](../docs/guides/integrate-lattice.md#use-one-abi-for-a-diamond)
+covers recipe selection, verified deployments and upgrade refresh. Run `make diamond-abi-check`
+with Node.js 24 and TypeScript on `PATH` to exercise both recipes and the downstream consumer.
+For the compiler version used in CI, run `npm ci --prefix docs/site` and set
+`TSC=./docs/site/node_modules/.bin/tsc`.
 
 ## Error and event catalog
 

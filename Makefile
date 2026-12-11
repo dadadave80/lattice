@@ -21,6 +21,7 @@ BASE_REF ?=
 ARGS ?=
 SCRIPT ?=
 ABI_CATALOG_OUTPUT ?= out/errors.json
+COMPOSITION ?= erc20
 SIG ?= run()
 # Script target contract; defaults to the file's basename (DeployX.s.sol -> DeployX). Needed because
 # recipe files also hold their recipe-local '*RecipeInit' contract, so forge cannot infer the target.
@@ -180,6 +181,15 @@ scripts-check: ## Regression tests for the CI helper scripts (closing-keyword pa
 recipes: ## Export all checked canonical recipe data to out/recipes.json, locally without RPC
 	./script/recipes.sh
 
+.PHONY: diamond-abi
+diamond-abi: ## Generate a typed frontend ABI for COMPOSITION (erc20 or erc20-pausable)
+	bash script/abi/recipe.sh "$(COMPOSITION)"
+
+.PHONY: diamond-abi-check
+diamond-abi-check: ## Check ABI generation, snapshot verification, TypeScript inference and local EVM behavior
+	node --test script/abi/*.test.mjs
+	node script/abi/test-recipes.mjs
+
 .PHONY: abi-catalog
 abi-catalog: ## Clean source build and checked error/event/assembly catalog (out/errors.json)
 	FOUNDRY_PROFILE=ci forge build src lib/diamond-lib/src --locked --force --skip test script
@@ -232,7 +242,7 @@ test-solar: ## Test suite compiled by Solar from a clean out/, as CI runs it on 
 		--no-match-test '$(SOLAR_SKIP_TEST)' $(ARGS)
 
 .PHONY: ci
-ci: fmt-check license-check scripts-check readme-check release-build-check sizes erc3643-profile-check via-ir storage-check test-ci snapshot-check abi-catalog recipes ## CI's push gates, locally, in CI order (a pull request into dev tests with test-solar instead)
+ci: fmt-check license-check scripts-check readme-check release-build-check sizes erc3643-profile-check via-ir storage-check test-ci snapshot-check abi-catalog recipes diamond-abi-check ## CI's push gates, locally, in CI order (a pull request into dev tests with test-solar instead)
 
 .PHONY: slither
 slither: ## Static analysis gate, as CI runs it (slither.config.json + triaged slither.db.json; fails on High)
