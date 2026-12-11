@@ -305,6 +305,12 @@ fingerprints; it never silently regenerates source while validating a release.
 4. Explicitly promote the source and evidence to `main`. Require the refreshed Release Please PR
    to leave every frozen compiler input unchanged from `S`, with profile and manifest checks green.
    Its remaining `.release-please-manifest.json`, changelog and README updates do not redefine those inputs.
+   CI compares the proposed version with the base of each PR into `main`. A changed version
+   requires its canonical manifest and observations under the matching chain IDs. The first
+   schema-v1 candidate requires the initial owner and all three selected testnets. Observations
+   may record absent code. Run `./script/release/check-candidate.sh origin/main` from the root of
+   the proposed merge checkout to reproduce this check. The existing golden rebuild then verifies
+   the recorded source and compiler inputs.
 5. Only then authorize merging/tagging that Release Please PR. A different proposed version or any
    compiler-input change requires regenerated profiles and a new reviewed source freeze first.
 

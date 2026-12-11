@@ -168,6 +168,7 @@ scripts-check: ## Regression tests for the CI helper scripts (closing-keyword pa
 	./script/fork-lanes.sh check
 	./script/test-storage-layout.sh
 	./script/test-storage-registry.sh
+	./script/test-release-candidate.sh
 	./script/test-error-event-catalog.sh
 	./script/test-release-manifest.sh
 	./script/test-release-notes.sh

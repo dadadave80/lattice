@@ -13,9 +13,9 @@ read the [versioning policy](../../README.md#versioning-and-compatibility) befor
 
 The commands below run, in order, in one Bash shell from a clean Lattice checkout with its pinned
 submodules initialized. They require the shared Foundry tools, Git and jq. They create a **partial
-local catalog**, using version `99.0.0` and an unlocked Anvil test owner. They are neither a published
-release nor a canonical-owner decision. No canonical initial owner or public schema-v1 golden has
-been confirmed in this repository.
+local catalog** using version `99.0.0` and an unlocked Anvil test owner. The first canonical testnet
+release uses dave1 as its initial owner and requires a manifest from its frozen source.
+[Selected testnets and owner](../../REGISTRY_DEPLOYMENTS.md#chain-readiness-and-ownership)
 
 Use an unused port. The example owns its node and stops it when the shell exits:
 

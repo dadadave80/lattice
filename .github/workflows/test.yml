@@ -84,6 +84,11 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - uses: ./.github/actions/foundry-setup
+      - name: Require evidence for the proposed release version
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: ./script/release/check-candidate.sh "$BASE_SHA"
       - name: Check clean builds and published release identities
         run: ./script/check-release-manifests.sh
       - name: Check current identities, schemas and observation regressions
@@ -142,6 +147,7 @@ jobs:
           ./script/fork-lanes.sh check
           ./script/test-storage-layout.sh
           ./script/test-storage-registry.sh
+          ./script/test-release-candidate.sh
           ./script/test-error-event-catalog.sh
           ./script/recipes/test-export.sh
           ./script/recipes/test-catalog.sh
