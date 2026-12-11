@@ -335,3 +335,76 @@ rm -rf "$GUIDE_TMP"
 trap - EXIT
 ```
 
+
+## Use one ABI for a diamond
+
+From the repository root, generate the base ERC-20 module with the pinned Foundry tools, jq, and
+Node.js 24. The same command supports the pausable ERC-20 recipe.
+
+```bash
+make diamond-abi COMPOSITION=erc20
+make diamond-abi COMPOSITION=erc20-pausable
+```
+
+Copy `generated/abi/<composition>/diamondAbi.ts` into your frontend. Each command executes
+the real recipe locally and resolves its final routes to compiler artifacts. Point the client
+at a diamond with that composition. For a viem client, the ABI supplies the argument and result types.
+
+```ts
+import { decodeEventLog, type Address, type Log, type PublicClient } from 'viem'
+import { diamondAbi } from './diamondAbi'
+
+export function balance(client: PublicClient, diamond: Address, holder: Address) {
+  return client.readContract({ address: diamond, abi: diamondAbi, functionName: 'balanceOf', args: [holder] })
+}
+
+// Pass the approval log emitted by the diamond.
+export function approval(diamond: Address, log: Log) {
+  if (log.address.toLowerCase() !== diamond.toLowerCase()) throw new Error('Unexpected emitter')
+  return decodeEventLog({ abi: diamondAbi, eventName: 'Approval', topics: log.topics, data: log.data })
+}
+```
+
+The proxy contributes its direct functions and fallback. A zero-selector route to the known
+`Receive` facet contributes a payable receive entry. Event and error declarations from participating
+artifacts are candidates for decoding. A nested external call can bubble an error outside that set.
+See the [error and event catalog](../../script/README.md#error-and-event-catalog) for repository-wide
+coverage of assembly reverts.
+
+### Verify a deployed composition
+
+Build the exact reviewed source revision and compiler settings used for the deployment. Use trusted
+Foundry artifacts and an archive-capable RPC that supports block-hash queries. Supply a JSON file
+with these fields:
+
+| Field | Value |
+| --- | --- |
+| `chainId`, `blockNumber` | Decimal strings |
+| `blockHash`, `diamond` | Canonical block hash and diamond address |
+| `sourceCommit` | Full Git commit hash of the compiler sources, with its submodules available |
+| `proxy` | Fully qualified proxy artifact, such as `src/Lattice.sol:Lattice` |
+| `facets` | One object per routed address with `address`, fully qualified `artifact`, and every installed four-byte selector in `selectors` |
+
+```bash
+RPC_URL="$ARCHIVE_RPC" node script/abi/snapshot.mjs deployment.json out diamondAbi.ts
+```
+
+The verifier compares the complete `facets()` response and each runtime at that block, including
+the proxy. The module exports `deployment` with its chain, address, block, revision and code hashes.
+An unresolved library link, constructor-patched immutable, missing source or unavailable loupe prevents
+a verified export. The verifier passes the full hex-encoded loupe response to `cast decode-abi`
+as one argument. Linux typically limits one argument to 128 KiB. For a response over the host's
+limit, use a host with a larger limit or follow the executed-cut reconstruction procedure below.
+Retain the verified module with the deployment record. After an executed cut, regenerate
+at a new pinned block even if a replacement preserves the selector. Return types can change.
+
+For a custom composition without a loupe, retain the original deployment receipt, initial cuts and
+all successful cut receipts in block, transaction and log order through the chosen block hash.
+Replay Add, Replace and Remove to obtain the final selector owners. Check their runtime identities
+against the archived build and preserve that evidence for review. Proposed cuts have no effect on
+the result. The offline generator accepts `{"proxy":"source.sol:Proxy","facets":[{"artifact":"source.sol:Facet","selectors":["0x12345678"]}]}`
+using the real source paths and selectors. It exports the ABI alone.
+
+```bash
+node script/abi/generate.mjs composition.json out diamondAbi.ts
+```

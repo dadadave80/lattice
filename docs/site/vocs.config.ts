@@ -49,6 +49,7 @@ const decisions: Item = {
     { text: '0032 Thin FHEVM host library', link: '/adr/0032-thin-fhevm-host-library' },
     { text: '0033 ERC-7984 excludes diamond callers', link: '/adr/0033-erc7984-excludes-diamond-callers' },
     { text: '0034 ENSv2 integration', link: '/adr/0034-ensv2-integration' },
+    { text: '0035 Frontend composition ABI', link: '/adr/0035-frontend-composition-abi' },
   ],
 }
 
